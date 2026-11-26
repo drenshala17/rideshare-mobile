@@ -1,6 +1,7 @@
 import Link from "next/link";
 import Hyrja from "@/components/Hyrja";
 import { KerkesatShofer } from "@/components/KerkesaLive";
+import { NjoftimetUdhetar } from "@/components/NjoftimetLive";
 import { profiliIm } from "@/lib/lejet";
 import { ruajOren } from "./actions";
 
@@ -65,14 +66,15 @@ export default async function Panel({
           </p>
         </form>
         </>
-      ) : (
-        p && (
+      ) : p?.roli === "udhetar" ? (
+        <>
+          <NjoftimetUdhetar />
           <p>
             Si udhëtar mund të shohësh udhëtimet; nuk mund të ndryshosh orën e
             shoferit.
           </p>
-        )
-      )}
+        </>
+      ) : null}
       <p>
         <Link href="/">Kthehu te udhëtimet</Link>
       </p>

@@ -180,13 +180,25 @@ export async function pranoKerkese(id: number) {
         FROM target
         WHERE u.id = target.udhetim_id
         RETURNING u.id
+      ),
+      accepted AS (
+        UPDATE kerkesat k
+        SET status = ${STATUS_KERKESE.ePranuar}, updated_at = NOW()
+        FROM target
+        JOIN changed_trip ct ON ct.id = target.udhetim_id
+        WHERE k.id = target.id
+        RETURNING k.id, k.udhetar_id
+      ),
+      created_notification AS (
+        INSERT INTO njoftimet (kerkesa_id, marresi_id, lloji_pergjigjes)
+        SELECT accepted.id, accepted.udhetar_id, ${STATUS_KERKESE.ePranuar}
+        FROM accepted
+        ON CONFLICT (kerkesa_id, marresi_id, lloji_pergjigjes) DO NOTHING
+        RETURNING id
       )
-      UPDATE kerkesat k
-      SET status = ${STATUS_KERKESE.ePranuar}, updated_at = NOW()
-      FROM target
-      JOIN changed_trip ct ON ct.id = target.udhetim_id
-      WHERE k.id = target.id
-      RETURNING k.id
+      SELECT accepted.id
+      FROM accepted
+      LEFT JOIN created_notification ON TRUE
     `,
   ]);
 
