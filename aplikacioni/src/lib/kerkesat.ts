@@ -168,17 +168,22 @@ export async function pranoKerkese(id: number) {
         SELECT k.id, k.udhetim_id
         FROM kerkesat k
         JOIN udhetimet u ON u.id = k.udhetim_id
+        JOIN profilet driver_profile
+          ON driver_profile.github_id = ${profil.id}
+         AND driver_profile.roli = 'shofer'
         WHERE k.id = ${id}
           AND k.status = ${STATUS_KERKESE.nePritje}
           AND u.shofer_id = ${profil.id}
           AND u.vende > 0
         FOR UPDATE OF k, u
+        FOR SHARE OF driver_profile
       ),
       changed_trip AS (
         UPDATE udhetimet u
         SET vende = u.vende - 1
         FROM target
         WHERE u.id = target.udhetim_id
+          AND u.vende > 0
         RETURNING u.id
       ),
       accepted AS (
@@ -187,6 +192,7 @@ export async function pranoKerkese(id: number) {
         FROM target
         JOIN changed_trip ct ON ct.id = target.udhetim_id
         WHERE k.id = target.id
+          AND k.status = ${STATUS_KERKESE.nePritje}
         RETURNING k.id, k.udhetar_id
       ),
       created_notification AS (
